@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频剪辑与动画导演"
+  short_description: "精剪中文口播和录屏，按语义生成全屏动画与图解，逐镜审片并恢复原话"
+  default_prompt: "用 $video-agent 剪这段中文口播，保留原声与自然停顿，给有讲解价值的段落加全屏动画，交付带字幕的成片和本地审片页。"
