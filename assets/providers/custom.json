@@ -1,0 +1,15 @@
+{
+  "protocol": "custom",
+  "url": "http://127.0.0.1:8765/plan",
+  "model": "local-editor",
+  "request": {
+    "engine": "$model",
+    "prompt": "$system",
+    "input": "$payload",
+    "options": {"limit": "$max_tokens"}
+  },
+  "response_path": ["data", "plan"],
+  "max_tokens": 4096,
+  "timeout": 60,
+  "retries": 1
+}

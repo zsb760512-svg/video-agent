@@ -1,0 +1,10 @@
+{
+  "protocol": "anthropic",
+  "url": "https://api.anthropic.com/v1/messages",
+  "model": "claude-haiku-4-5-20251001",
+  "key_env": "ANTHROPIC_API_KEY",
+  "version": "2023-06-01",
+  "max_tokens": 8192,
+  "timeout": 90,
+  "retries": 1
+}

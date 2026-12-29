@@ -1,0 +1,13 @@
+{
+  "protocol": "chat",
+  "url": "https://api.deepseek.com/chat/completions",
+  "model": "deepseek-flash",
+  "key_env": "DEEPSEEK_API_KEY",
+  "max_tokens": 8192,
+  "timeout": 90,
+  "retries": 1,
+  "params": {
+    "response_format": {"type": "json_object"},
+    "thinking": {"type": "disabled"}
+  }
+}
