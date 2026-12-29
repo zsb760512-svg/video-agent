@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file: blob:">
+<title>录屏剪辑复查</title>
+<style>
+:root{color-scheme:dark; --bg:#10151d;--line:#2d3541;--card:#181f29;--ink:#f2f5fa;--muted:#a3b2c4;--blue:#63dfc6;--amber:#ffc376}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{margin:auto;max-width:1380px;padding:0 clamp(16px,4vw,64px) 38px}
+header,.row,.toolbar,nav,.times,.key,.restore,.stats{display:flex;align-items:center}
+header{padding:24px 0;gap:11px;border-bottom:1px solid var(--line)}
+header b{font-size:17px;letter-spacing:.02em}header svg{color:var(--blue)}
+#name{margin-left:auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.row,.toolbar,.times{justify-content:space-between;gap:12px}
+.row{margin:26px 0 20px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2.3vw,32px);font-weight:650;letter-spacing:.025em}h2{font-size:17px;font-weight:600}
+.stats{gap:clamp(16px,3vw,48px)} .stats span{display:block;color:var(--muted);font-size:12px}
+.stats strong{font:500 clamp(18px,1.8vw,25px)/1.5 ui-monospace,Menlo,monospace} #saved{color:var(--blue)}
+.grid{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(345px,1fr);align-items:start;gap:22px}
+.panel{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.toolbar{padding:14px 18px;min-height:64px}
+nav{background:var(--bg);border-radius:8px;padding:3px}
+button,a,label{cursor:pointer}button,a{color:inherit;background:transparent;border:0;font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button[disabled]{opacity:.4;cursor:auto}
+nav button{border-radius:6px;color:var(--muted);font-size:13px;padding:4px 15px}
+nav button[aria-pressed=true]{background:#354356;color:white}
+video{width:100%;display:block;aspect-ratio:16/9;max-height:63vh;object-fit:contain;background:#080b10}
+.times,.num,.stamp,code{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.times{font-size:13px;color:var(--muted)}.times span:first-child{color:var(--ink)}
+.track{padding:14px 18px 18px}
+#rail{display:flex;position:relative;margin:11px 0 14px;height:22px;border-radius:5px}
+#rail button{appearance:none;min-width:0;padding:0;background:#438e83;border-right:1px solid var(--bg)}
+#rail button:first-child{border-radius:5px 0 0 5px}#rail button:last-of-type{border-radius:0 5px 5px 0}
+#rail button.wait{background:#d79650}#rail button:hover{filter:brightness(1.3)}
+#playhead{width:2px;top:-4px;bottom:-4px;position:absolute;pointer-events:none;background:white;box-shadow:0 0 4px #000}
+#playhead:before{content:"";position:absolute;top:-2px;left:-3px;border:4px solid transparent;border-top:6px solid white}
+.key{color:var(--muted);font-size:12px;gap:8px}.dot{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--blue)}.dot.amber{margin-left:10px;background:var(--amber)}
+#locate{padding:12px 18px;color:var(--amber)}#locate input{display:block;margin:10px 0}
+aside .toolbar{border-bottom:1px solid var(--line)}
+label{color:var(--muted);font-size:13px;display:inline-flex;gap:6px;align-items:center}input{margin:0;accent-color:var(--blue)}
+#list{max-height:55vh;overflow:auto}
+.item{position:relative;border-bottom:1px solid var(--line);padding:15px 18px}
+.item button{padding:0;display:block;width:100%;text-align:left}
+.item.current{background:#202b38;box-shadow:inset 3px 0 var(--blue)}
+.item.current.wait{box-shadow:inset 3px 0 var(--amber)}
+.item:hover{background:#232e3b}
+.item b{color:var(--blue);font-weight:550}
+.wait b,.wait .num{color:var(--amber)}
+.num{display:inline-block;color:var(--muted);font-size:12px;margin-right:9px}
+.stamp{font-size:clamp(12px,1.05vw,14px);color:var(--ink)}
+.item p{margin:6px 0 0 27px;font-size:12px;color:var(--muted)}.item label{margin:9px 0 0 27px;color:var(--amber)}
+footer{color:var(--muted);font-size:13px;padding:16px 18px}footer p{margin-bottom:11px}footer a{color:var(--blue);text-underline-offset:4px;margin-right:16px}
+#empty{color:var(--muted);padding:20px 18px;border-bottom:1px solid var(--line)}
+#apply{border-top:1px solid var(--line);padding:16px 18px;color:var(--muted);font-size:13px}code{display:block;margin:10px 0;overflow-wrap:anywhere;color:var(--ink);background:var(--bg);padding:10px;border-radius:6px;user-select:all}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.stamp{font-size:14px}#list{max-height:65vh}header{padding:17px 0}.row{margin:18px 0}.grid{gap:14px}}
+</style>
+<main>
+<header><svg width="26" height="26" fill="none" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="3" width="24" height="20" rx="5" stroke="currentColor" stroke-width="2"/><path d="M7 8v10m5-10v10m4-9 5 4-5 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b>Video Agent</b><span id="name"></span></header>
+<div class="row"><h1>录屏剪辑复查</h1><div class="stats">
+<div><span>原片时长</span><strong id="before"></strong></div>
+<div><span id="outlabel">成片时长</span><strong id="after"></strong></div>
+<div><span>节省时间</span><strong id="saved"></strong></div></div></div>
+<div class="grid">
+<section class="panel">
+<div class="toolbar"><h2>画面预览</h2><nav aria-label="视频版本"><button id="original">原片</button><button id="edited">成片</button></nav></div>
+<video id="player" controls playsinline preload="auto"></video>
+<div id="locate" hidden>无法直接播放。可在本机重新选择对应视频，或使用系统播放器查看。<input type="file" id="file" accept="video/*"></div>
+<div class="track">
+<div class="times"><span id="clock">00:00.00</span><span id="total"></span></div>
+<div id="rail"></div><div class="key"><i class="dot"></i>原速保留<i class="dot amber"></i>压缩等待</div>
+</div>
+</section>
+<aside class="panel">
+<div class="toolbar"><h2 id="heading">剪辑清单</h2><label><input type="checkbox" id="filter">只看加速段</label></div>
+<div id="list"></div><p id="empty" hidden>没有加速片段。</p>
+<div id="apply" hidden><span id="summary"></span>在技能目录运行，替换清单路径和新输出目录。
+<code id="cmd"></code>勾选仅更新命令，不会修改已有成片。</div>
+<footer><p>上行为原片时间，下行为成片时间。点击跳转，切换版本可对照相同位置。静默阅读也可能被判为等待，可勾选恢复原速。</p><a href="timeline.csv" download>下载时间表</a><a href="edit.json" download>下载剪辑清单</a></footer>
+</aside>
+</div>
+</main>
+<script>
+"use strict";
+const plan=__PLAN__;
+const $=id=>document.getElementById(id), player=$("player"), parts=plan.segments, fps=plan.fps;
+const pad=n=>String(n).padStart(2,"0");
+function stamp(seconds) {
+  const n=Math.round(seconds*100),h=Math.floor(n/360000);
+  return (h?pad(h)+":":"")+pad(Math.floor(n/6000)%60)+":"+pad(Math.floor(n/100)%60)+"."+pad(n%100);
+}
+const full=plan.source_frames/fps, cut=plan.output_frames/fps;
+$("name").textContent=plan.name;
+$("before").textContent=stamp(full);$("after").textContent=stamp(cut);
+$("saved").textContent=(full-cut).toFixed(2)+" s";
+if(!plan.output){$("edited").disabled=true;$("outlabel").textContent="预计成片"}
+const urls=[plan.original,plan.output],range=(p,mode)=>mode?[p.output_start_frame,p.output_end_frame]:[p.start_frame,p.end_frame];
+let mode=plan.output?1:0,current=-1,items=[],head,ready=false,seekTo=0;
+function refresh(){
+  const t=player.currentTime;
+  $("clock").textContent=stamp(t);
+  head.style.left=Math.min(100,100*t/(mode?cut:full))+"%";
+  const i=parts.findIndex(p=>range(p,mode)[1]>t*fps+0.0001);
+  const active=i<0?parts.length-1:i;
+  if(current!==active){
+    if(current>=0)items[current].classList.remove("current");
+    current=active;items[active].classList.add("current");
+  }
+}
+function jump(p){
+  const t=range(p,mode)[0]/fps;
+  if(!ready){seekTo=t;return}
+  player.currentTime=t;refresh();
+}
+function show(next,t){
+  mode=next;ready=false;seekTo=t;
+  $("locate").hidden=true;
+  $("edited").setAttribute("aria-pressed",String(!!mode));$("original").setAttribute("aria-pressed",String(!mode));
+  $("total").textContent=stamp(mode?cut:full);
+  $("rail").replaceChildren();
+  for(const p of parts){
+    const [a,b]=range(p,mode), btn=document.createElement("button");
+    btn.style.flex=String(b-a);btn.className=p.speed>1?"wait":"";
+    btn.title="第 "+p.id+" 段 · "+stamp(a/fps)+" · "+p.speed+"×";btn.setAttribute("aria-label",btn.title);
+    btn.onclick=()=>jump(p);$("rail").append(btn);
+  }
+  head=document.createElement("span");head.id="playhead";$("rail").append(head);
+  player.src=urls[mode];player.load();
+}
+function switchMode(next){
+  if(next===mode)return;
+  const frame=(ready?player.currentTime:seekTo)*fps;
+  const f=Math.abs(frame-Math.round(frame))<0.0001?Math.round(frame):frame;
+  const p=parts.find(x=>range(x,mode)[1]>f)||parts[parts.length-1];
+  const [a,b]=range(p,mode),[c,d]=range(p,next);
+  show(next,(c+(f-a)*(d-c)/(b-a))/fps);
+}
+function command(){
+  const checked=Array.from($("list").querySelectorAll("input:checked"));
+  $("apply").hidden=!checked.length && !!plan.output;
+  $("summary").textContent=checked.length?"恢复 "+checked.length+" 段。":"尚未导出成片。";
+  $("cmd").textContent="python3 video_agent.py render DIR/edit.json --out NEW_DIR"+
+    (checked.length?" --restore "+checked.map(x=>x.value).join(","):"");
+}
+for(const p of parts){
+  const item=document.createElement("div"), btn=document.createElement("button");
+  item.className="item"+(p.speed>1?" wait":"");
+  const title=document.createElement("div"),num=document.createElement("span"),time=document.createElement("span"),speed=document.createElement("b");
+  num.className="num";num.textContent=pad(p.id);time.className="stamp";
+  time.textContent=stamp(p.start_frame/fps)+" – "+stamp(p.end_frame/fps);
+  speed.style.cssFloat="right";speed.textContent=p.speed+"×";
+  title.append(num,time,speed);btn.append(title);
+  for(const text of ["成片　"+stamp(p.output_start_frame/fps)+" – "+stamp(p.output_end_frame/fps),p.reason]){
+    const detail=document.createElement("p");detail.textContent=text;btn.append(detail);
+  }
+  btn.onclick=()=>jump(p);item.append(btn);
+  if(p.speed>1){
+    const label=document.createElement("label"),check=document.createElement("input");
+    check.type="checkbox";check.value=p.id;check.onchange=command;
+    label.append(check,"恢复这一段的原速");item.append(label);
+  }
+  $("list").append(item);items.push(item);
+}
+$("filter").onchange=()=>{
+  items.forEach((el,i)=>el.hidden=$("filter").checked&&parts[i].speed===1);
+  $("empty").hidden=items.some(el=>!el.hidden);
+};
+$("original").onclick=()=>switchMode(0);$("edited").onclick=()=>switchMode(1);
+player.onloadedmetadata=()=>{ready=true;if(seekTo>0)player.currentTime=Math.min(seekTo,player.duration);refresh()};
+player.ontimeupdate=refresh;player.onerror=()=>{$("locate").hidden=false};
+$("file").onchange=e=>{if(e.target.files[0]){urls[mode]=URL.createObjectURL(e.target.files[0]);show(mode,seekTo)}};
+command();show(mode,0);
+</script>
+</html>
