@@ -1,0 +1,15 @@
+'use strict'
+const {literalPalette}=require('../assets/director/scene.js')
+const assert=require('node:assert/strict')
+const neutral='#c2ccda'
+const read=(...labels)=>literalPalette(labels,['a','b','c'])
+assert.deepEqual(read('红球','蓝球'),['#ff5e62','#519cff'])
+assert.deepEqual(read('一号是蓝色','二号可能是红色'),['#519cff','#ff5e62'])
+assert.deepEqual(read('黄色','绿色'),['#ffdc53','#4ddd95'])
+assert.deepEqual(read('蓝图','红利'),[neutral,neutral])
+assert.deepEqual(read('黑客','白领'),[neutral,neutral])
+assert.deepEqual(read('蓝牙','红外'),[neutral,neutral])
+assert.deepEqual(read('不是红色','没变为紫色'),[neutral,neutral])
+assert.deepEqual(read('蓝绿色','不要用黄色'),[neutral,neutral])
+assert.deepEqual(read('排队','分流'),['a','b'])
+console.log('通过 · 颜色、同名物体、否定、多义词与中性回退')
