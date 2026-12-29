@@ -1,0 +1,278 @@
+{
+  "schema": "video-agent/director/1",
+  "duration": 7.36,
+  "fps": 25,
+  "chapters": [
+    {
+      "id": "c01",
+      "title": "请求如何分流",
+      "start": 0,
+      "end": 7.36
+    }
+  ],
+  "shots": [
+    {
+      "kind": "diagram",
+      "start": 0,
+      "end": 7.36,
+      "quote": "请求同时涌进来在单个入口排队增加入口就能分流",
+      "reason": "让观众看到请求汇集、单一入口前积压，以及更多入口如何分担流量。",
+      "actions": [
+        {
+          "at": 0.0,
+          "label": "请求同时涌进来",
+          "source_at": 0.0,
+          "basis": "caption"
+        },
+        {
+          "at": 1.96,
+          "label": "在单个入口排队",
+          "source_at": 1.96,
+          "basis": "caption"
+        },
+        {
+          "at": 4.0,
+          "label": "增加入口",
+          "source_at": 4.0,
+          "basis": "caption"
+        },
+        {
+          "at": 5.36,
+          "label": "就能分流",
+          "source_at": 5.36,
+          "basis": "caption"
+        }
+      ],
+      "labels": [
+        "涌进来",
+        "排队",
+        "增加入口",
+        "分流"
+      ],
+      "enabled": true,
+      "locator": {
+        "first_id": 1,
+        "last_id": 4,
+        "base_start": 0,
+        "base_end": 7.36,
+        "source_at": 0.0,
+        "before": "",
+        "after": ""
+      },
+      "priority": 99,
+      "diagram": {
+        "nodes": [
+          {
+            "id": "n1",
+            "x": 0,
+            "y": 0,
+            "icon": "cloud"
+          },
+          {
+            "id": "n2",
+            "x": 0,
+            "y": 50,
+            "icon": "cloud"
+          },
+          {
+            "id": "n3",
+            "x": 0,
+            "y": 100,
+            "icon": "cloud"
+          },
+          {
+            "id": "n4",
+            "x": 26,
+            "y": 50,
+            "icon": "hub"
+          },
+          {
+            "id": "n5",
+            "x": 71,
+            "y": 50,
+            "icon": "gate"
+          },
+          {
+            "id": "n6",
+            "x": 71,
+            "y": 0,
+            "icon": "gate"
+          },
+          {
+            "id": "n7",
+            "x": 71,
+            "y": 100,
+            "icon": "gate"
+          },
+          {
+            "id": "n8",
+            "x": 100,
+            "y": 50,
+            "icon": "server"
+          }
+        ],
+        "links": [
+          {
+            "id": "l1",
+            "from": "n1",
+            "to": "n4"
+          },
+          {
+            "id": "l2",
+            "from": "n2",
+            "to": "n4"
+          },
+          {
+            "id": "l3",
+            "from": "n3",
+            "to": "n4"
+          },
+          {
+            "id": "l4",
+            "from": "n4",
+            "to": "n5"
+          },
+          {
+            "id": "l5",
+            "from": "n5",
+            "to": "n8"
+          },
+          {
+            "id": "l6",
+            "from": "n4",
+            "to": "n6"
+          },
+          {
+            "id": "l7",
+            "from": "n6",
+            "to": "n8"
+          },
+          {
+            "id": "l8",
+            "from": "n4",
+            "to": "n7"
+          },
+          {
+            "id": "l9",
+            "from": "n7",
+            "to": "n8"
+          }
+        ],
+        "events": [
+          {
+            "anchor": 0,
+            "op": "flow",
+            "target": "l1"
+          },
+          {
+            "anchor": 0,
+            "op": "flow",
+            "target": "l2"
+          },
+          {
+            "anchor": 0,
+            "op": "flow",
+            "target": "l3"
+          },
+          {
+            "anchor": 0,
+            "op": "flow",
+            "target": "l4"
+          },
+          {
+            "anchor": 0,
+            "op": "flow",
+            "target": "l5"
+          },
+          {
+            "anchor": 0,
+            "op": "pulse",
+            "target": "n1"
+          },
+          {
+            "anchor": 0,
+            "op": "pulse",
+            "target": "n2"
+          },
+          {
+            "anchor": 0,
+            "op": "pulse",
+            "target": "n3"
+          },
+          {
+            "anchor": 1,
+            "op": "queue",
+            "target": "l4"
+          },
+          {
+            "anchor": 1,
+            "op": "stop",
+            "target": "l5"
+          },
+          {
+            "anchor": 1,
+            "op": "pulse",
+            "target": "n5"
+          },
+          {
+            "anchor": 2,
+            "op": "show",
+            "target": "n6"
+          },
+          {
+            "anchor": 2,
+            "op": "show",
+            "target": "n7"
+          },
+          {
+            "anchor": 2,
+            "op": "pulse",
+            "target": "n5"
+          },
+          {
+            "anchor": 3,
+            "op": "release",
+            "target": "l4"
+          },
+          {
+            "anchor": 3,
+            "op": "flow",
+            "target": "l5"
+          },
+          {
+            "anchor": 3,
+            "op": "flow",
+            "target": "l6"
+          },
+          {
+            "anchor": 3,
+            "op": "flow",
+            "target": "l7"
+          },
+          {
+            "anchor": 3,
+            "op": "flow",
+            "target": "l8"
+          },
+          {
+            "anchor": 3,
+            "op": "flow",
+            "target": "l9"
+          },
+          {
+            "anchor": 3,
+            "op": "pulse",
+            "target": "n4"
+          },
+          {
+            "anchor": 3,
+            "op": "pulse",
+            "target": "n8"
+          }
+        ]
+      },
+      "id": "s01",
+      "chapter": "c01"
+    }
+  ]
+}
